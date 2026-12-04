@@ -71,7 +71,8 @@ def common():
     user = session.get("user", "")
     role = role_of(user)
     return {"user": user, "user_name": names().get(user, user), "role": role,
-            "role_label": "admin" if role == "professor" else role}
+            "role_label": "admin" if role == "professor" else role,
+            "thresholds": fc.th}
 
 
 def notice(message: str, status: int = 200):

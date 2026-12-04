@@ -64,6 +64,8 @@ It writes the following to `results/`:
 | `metrics.json` | All KPIs, confidence intervals, per-condition and robustness results |
 | `figures/*.png` | Charts used in the presentations |
 
+Until `run_experiment.py` has written calibrated thresholds, every page of the app shows **"Thresholds not calibrated yet - demo only"** (restart the app after calibrating).
+
 ## Run the demo app
 
 ```bash
@@ -73,15 +75,19 @@ python -m facecheck.app            # http://127.0.0.1:5000
 
 First set the admin password in your own terminal: `python scripts/set_password.py`. Sign in as `PROF` with that password and open a session. On the check-in page, allow camera access, look at the camera and click **Check in** (an external camera is preselected; you can change it in the list). "Upload a photo instead" is the fallback. Review items appear under "Review queue".
 
-When a face is accepted, the app asks **"Is this you?"**. Attendance is recorded only after **Yes**; **No** records nothing and writes an audit entry.
+The question is a convenience against honest mistakes, **not a security control**: an impostor can press Yes. When a face is accepted, the app asks **"Is this you?"**. Attendance is recorded only after **Yes**; **No** records nothing and writes an audit entry.
 
 To show names instead of codes, create `Desktop\FaceCheck_names.json` (or point `FACECHECK_NAMES` at another file), for example `{"P01": "Full Name"}`. Keep it outside the project and the photo folder, and list only people who have agreed to have their name shown. The current consent form says names will not appear, so change it before adding volunteers.
 
 If Windows refuses port 5000, run `python -m flask --app facecheck.app run --port 5050` and open http://127.0.0.1:5050.
 
-### Learning from confirmed check-ins (opt-in)
+### Adaptive templates: experimental, not evaluated (off by default)
 
-For codes listed in `Desktop\FaceCheck_photo_consent.json`, for example `["P01"]`, every check-in recorded after **Yes** saves the photo to `Desktop\FaceCheck_checkins\<ID>\` and adds its face code to that person's profile. A photo is only used if it also matches the original enrollment, and at most 10 of the newest check-in codes are used. The current consent form does not cover this, so add it to the form before listing a volunteer.
+**Experimental, not evaluated.** Risk: one false accept can add a stranger's face to a profile (*template poisoning*), after which that stranger is more likely to be accepted. The check against the original enrollment limits gradual drift but does not prevent this, because a false accept can pass it too.
+
+It is **off** for everyone unless the app is started with the environment variable `FACECHECK_ADAPTIVE=1` (PowerShell: `$env:FACECHECK_ADAPTIVE="1"`). While off, no check-in photo is saved and face codes learned earlier are not used.
+
+When switched on, for codes listed in `Desktop\FaceCheck_photo_consent.json`, for example `["P01"]`, every check-in recorded after **Yes** saves the photo to `Desktop\FaceCheck_checkins\<ID>\` and adds its face code to that person's profile. A photo is only used if it also matches the original enrollment, and at most 10 of the newest check-in codes are used. The current consent form does not cover this, so add it to the form before listing a volunteer.
 
 Do not copy these photos into `FaceCheck_data`: they would contaminate the experiment. `enroll_folder.py --reset` discards the learned face codes (the photo files stay).
 

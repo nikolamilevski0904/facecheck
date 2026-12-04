@@ -20,3 +20,6 @@
 | D16 | Head-turn liveness check with a random direction, selectable per session | Blink detection; no liveness | Uses the same 5-point landmarks. Rejects a rotated flat photo in principle; does not stop video replay, photo swapping or masks |
 | D17 | Hands-free mode only detects a face before running the normal check-in, and waits for the frame to empty | Recognise continuously | Avoids repeated records and review items from one person |
 | D18 | Students without face data can be added and marked present manually, with a reason | Face-only class list | Supports D11 for people who opt out |
+| D19 | Adaptive templates (D13) are **experimental, not evaluated**, and off by default behind `FACECHECK_ADAPTIVE=1`. While off, learned face codes are ignored | Keep on for consenting people | Template poisoning: one false accept could add a stranger's face to a profile and make later false accepts more likely. The enrollment-anchor check limits drift, not this |
+| D20 | The "Is this you? Yes/No" step (D12) is a convenience feature, **not a security control** | Present it as verification | An impostor can simply press Yes. It only catches honest misidentification |
+| D21 | Every app page says when thresholds are not calibrated | Show thresholds silently | Default thresholds were not derived from data, so results are demo only |

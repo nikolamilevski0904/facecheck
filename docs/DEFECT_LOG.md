@@ -11,3 +11,11 @@ Only defects that actually occurred are recorded here.
 | F5 | Headless browser test | Web check-in button became active before the video had real frames; a 2x2 pixel image was sent. | Button waits for a real frame size plus 1.5 s. | Browser test sent a 1920x1080 frame |
 | F6 | Review during UI rewrite | HTML typed into the course name was shown unescaped. | Pages moved to auto-escaping templates. | `test_pages_render_and_escape_input` |
 | F7 | Review when adding the password | The session signing key was hard-coded, so a login cookie could be forged. | Key is random and stored outside the project. | Checked by reading the code; no dedicated test |
+| F8 | Review during feature freeze | The app applied default thresholds without telling the user they were never calibrated. | Every page shows "Thresholds not calibrated yet - demo only" unless the thresholds in use come from calibration; `enroll_folder.py` prints it too. | Full suite 79/79 pass; served page checked after restart |
+| F9 | `test_gallery_comes_only_from_enroll_photos` (first run) | Test bug, not app bug: the placeholder path for synthetic images was one folder short, so the stub crashed. | Corrected the placeholder path. | 79/79 tests pass |
+
+## Reported, not reproduced (awaiting live test)
+
+| # | Report | Investigation (2026-12-04) | Status |
+|---|---|---|---|
+| R1 | Liveness: turned-head photo pairs pass in only one direction; mirroring mismatch suspected | No mismatch found: only the on-screen preview is flipped; grabbed and saved frames are not (checked with a fake browser camera). New 3-D geometry tests for left and right turns passed on the first run, so no code was changed. All saved turned pairs measure the same sign (pass "left" only), expected if both were turned the same way; the direction turned is not remembered. `enroll_1`/`enroll_2` (instructed "slightly left") moved -0.060, too small to pass either way and within the spread of straight photos. | Open: live test with a real face |

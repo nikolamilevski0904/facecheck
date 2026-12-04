@@ -92,11 +92,11 @@ def add_embedding(con, pid: str, vec: np.ndarray, model: str) -> None:
     con.commit()
 
 
-def load_embeddings(con) -> dict[str, list[np.ndarray]]:
+def load_embeddings(con, exclude_model: str | None = None) -> dict[str, list[np.ndarray]]:
     out: dict[str, list[np.ndarray]] = {}
     for r in con.execute("""SELECT e.person_id, e.vector FROM embedding e
                             JOIN person p ON p.id = e.person_id
-                            WHERE p.role='student' AND p.consent=1"""):
+                            WHERE p.role='student' AND p.consent=1 AND e.model IS NOT ?""", (exclude_model,)):
         out.setdefault(r["person_id"], []).append(np.frombuffer(r["vector"], dtype=np.float32))
     return out
 

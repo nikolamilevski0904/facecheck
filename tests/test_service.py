@@ -225,7 +225,8 @@ def test_no_photo_saved_without_consent_or_after_no(fc):
 
 @pytest.mark.cat("normal")
 def test_confirmed_checkin_saved_and_learned_with_cap(fc, monkeypatch):
-    """With consent, each confirmed check-in saves a photo; only the newest face codes are used."""
+    """Switched on and with consent, each confirmed check-in saves a photo; only the newest codes are used."""
+    monkeypatch.setattr(config, "ADAPTIVE_TEMPLATES", True)
     monkeypatch.setattr(config, "MAX_LEARNED", 2)
     config.PHOTO_CONSENT_FILE.write_text('["P01"]')
     for _ in range(3):
@@ -234,8 +235,9 @@ def test_confirmed_checkin_saved_and_learned_with_cap(fc, monkeypatch):
 
 
 @pytest.mark.cat("boundary")
-def test_profile_cannot_drift_from_enrollment(fc):
+def test_profile_cannot_drift_from_enrollment(fc, monkeypatch):
     """A face accepted only thanks to learned codes, but far from enrollment, is not learned."""
+    monkeypatch.setattr(config, "ADAPTIVE_TEMPLATES", True)
     config.PHOTO_CONSENT_FILE.write_text('["P01"]')
     far = near(fc.people["P01"], 0.90)
     db.add_embedding(fc.con, "P01", far, service.LEARNED_NAME)
@@ -245,9 +247,23 @@ def test_profile_cannot_drift_from_enrollment(fc):
 
 
 @pytest.mark.cat("privacy")
-def test_withdrawal_deletes_saved_photos(fc):
+def test_withdrawal_deletes_saved_photos(fc, monkeypatch):
     """Withdrawing removes face codes and saved check-in photos."""
+    monkeypatch.setattr(config, "ADAPTIVE_TEMPLATES", True)
     config.PHOTO_CONSENT_FILE.write_text('["P01"]')
     confirmed(fc, near(fc.people["P01"], 0.97))
     fc.withdraw("P01", "PROF")
     assert saved_photos() == [] and learned(fc) == 0
+
+
+@pytest.mark.cat("privacy")
+def test_adaptive_templates_off_by_default(fc):
+    """Even with photo consent nothing is saved, and previously learned codes are ignored."""
+    config.PHOTO_CONSENT_FILE.write_text('["P01"]')
+    assert confirmed(fc, near(fc.people["P01"], 0.97)).extra["saved"] is False
+    assert saved_photos() == [] and learned(fc) == 0
+    db.add_embedding(fc.con, "P01", fc.stranger, service.LEARNED_NAME)       # a "poisoned" profile
+    fc.reload()
+    sid = fc.open_session("PROF", "AI")
+    fc.queue.append(fc.stranger)
+    assert fc.check_in(sid, PHOTO, "x.jpg").code == "not_recognised"

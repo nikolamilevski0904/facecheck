@@ -24,8 +24,12 @@ MIN_FACE_PX = 60                     # detected face box must be at least this w
 MAX_LONG_SIDE = 1280                 # images are downscaled to this before detection
 MIN_MEAN_BRIGHTNESS = 25             # 0-255; darker images rejected as "too dark"
 
-# Saving confirmed check-ins to improve recognition. Opt-in per person: only codes listed in
-# PHOTO_CONSENT_FILE, e.g. ["P01"]. Both live outside the project (personal data).
+# EXPERIMENTAL, NOT EVALUATED: saving confirmed check-in photos and adding their face codes to
+# profiles ("adaptive templates"). Risk: one false accept can add a stranger's face to a profile
+# (template poisoning). OFF unless the environment variable FACECHECK_ADAPTIVE is exactly "1";
+# even then only for codes listed in PHOTO_CONSENT_FILE, e.g. ["P01"]. While off, nothing is
+# saved and face codes learned earlier are not used.
+ADAPTIVE_TEMPLATES = os.environ.get("FACECHECK_ADAPTIVE") == "1"
 PHOTO_CONSENT_FILE = Path(os.environ.get("FACECHECK_PHOTO_CONSENT",
                                          Path.home() / "Desktop" / "FaceCheck_photo_consent.json"))
 CHECKIN_PHOTOS = Path(os.environ.get("FACECHECK_CHECKINS", Path.home() / "Desktop" / "FaceCheck_checkins"))
@@ -54,6 +58,11 @@ class Thresholds:
     lbph_accept: float = 60.0
     lbph_review: float = 80.0
     source: str = "default (not yet calibrated)"
+
+    @property
+    def calibrated(self) -> bool:
+        """True only for thresholds written by run_experiment.py's calibration."""
+        return str(self.source).startswith("calibrated on ")
 
     def save(self, path: Path = THRESHOLDS_FILE) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)

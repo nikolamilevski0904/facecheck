@@ -87,6 +87,8 @@ label.check { display: flex; align-items: center; gap: 10px; text-transform: non
 .panel .big { margin-top: 8px; }
 .prompt { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px; text-align: center; font: 28px var(--label); letter-spacing: .06em; background: rgba(6, 11, 10, .82); color: var(--lime); }
 
+.warnbar { margin: 16px 0 0; padding: 10px 16px; border: 1px solid var(--amber); border-radius: 10px; color: var(--amber); font: 14px var(--label); letter-spacing: .08em; text-transform: uppercase; }
+
 /* ---------- schedule ---------- */
 .week { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; align-items: start; }
 .day h4 { margin: 0 0 10px; font: 14px var(--label); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }

@@ -17,7 +17,10 @@
     {% if user %}<form method="post" action="{{ url_for('logout') }}"><button>Sign out</button></form>{% endif %}
   </div>
 </header>
-<main>{% block body %}{% endblock %}</main>
-<footer>Photos are discarded after checking, except confirmed check-ins of people who agreed to have them saved.</footer>
+<main>
+{% if not thresholds.calibrated %}<p class="warnbar" role="status">Thresholds not calibrated yet - demo only</p>{% endif %}
+{% block body %}{% endblock %}
+</main>
+<footer>Photos are discarded after checking, except confirmed check-ins of people who agreed to have them saved.<br>Thresholds: {{ thresholds.source }}</footer>
 </body>
 </html>

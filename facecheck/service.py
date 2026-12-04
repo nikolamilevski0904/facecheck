@@ -23,6 +23,8 @@ LEARNED_NAME = MODEL_NAME + "+checkin"       # marks face codes added from confi
 
 
 def may_save_photos(pid: str) -> bool:
+    if not config.ADAPTIVE_TEMPLATES:
+        return False
     try:
         allowed = json.loads(config.PHOTO_CONSENT_FILE.read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
@@ -54,7 +56,7 @@ class FaceCheck:
 
     # ---------- enrollment ----------
     def reload(self) -> None:
-        embs = db.load_embeddings(self.con)
+        embs = db.load_embeddings(self.con, exclude_model=None if config.ADAPTIVE_TEMPLATES else LEARNED_NAME)
         self.rec = EmbeddingRecognizer().fit(embs) if embs else None
 
     def enroll(self, pid: str, images: list[tuple[bytes, str]], consent: bool) -> int:

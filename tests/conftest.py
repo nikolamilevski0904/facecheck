@@ -58,6 +58,7 @@ def no_real_personal_files(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "PHOTO_CONSENT_FILE", tmp_path / "photo_consent.json")
     monkeypatch.setattr(config, "CHECKIN_PHOTOS", tmp_path / "checkins")
     monkeypatch.setattr(config, "ADMIN_FILE", tmp_path / "admin.json")
+    monkeypatch.setattr(config, "ADAPTIVE_TEMPLATES", False)
 
 
 def unit(v):

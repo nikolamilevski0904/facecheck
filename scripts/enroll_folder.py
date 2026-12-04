@@ -32,3 +32,5 @@ for pdir in sorted((Path(a.data) / "enrolled").iterdir()):
             print(f"  skip {pdir.name}/{f.name}: {e.code}")
     print(f"{pdir.name}: {ok}/{len(files)} photos enrolled")
 print("thresholds in use:", fc.th)
+if not fc.th.calibrated:
+    print("Thresholds not calibrated yet - demo only")
