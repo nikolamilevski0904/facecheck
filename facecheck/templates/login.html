@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="section-head"><h2>Who is using FaceCheck?</h2></div>
+{% if error %}<p class="card alert" role="alert">{{ error }}</p>{% endif %}
+
+{% for p in people if p.role == 'professor' %}
+<form method="post" class="card admin">
+  <input type="hidden" name="user" value="{{ p.id }}">
+  <p class="eyebrow">Admin · password protected</p>
+  <h3>{{ names.get(p.id, p.id) }}</h3>
+  {% if configured %}
+  <label for="pw{{ p.id }}">Password</label>
+  <div class="row">
+    <input id="pw{{ p.id }}" type="password" name="password" autocomplete="current-password" required>
+    <button class="primary">Unlock</button>
+  </div>
+  {% else %}
+  <p class="muted">No password set yet. Run <code>python scripts/set_password.py</code>, then reload this page.</p>
+  {% endif %}
+</form>
+{% endfor %}
+
+<div class="section-head"><h2>Students</h2></div>
+<form method="post" class="people">
+  {% for p in people if p.role != 'professor' %}
+  <button class="card person" name="user" value="{{ p.id }}">
+    <span class="num">{{ p.id }}</span>
+    <b>{{ names.get(p.id, p.id) }}</b>
+    <small>{{ p.role }}</small>
+  </button>
+  {% else %}
+  <p class="card hint">No students yet. Run scripts/enroll_folder.py first.</p>
+  {% endfor %}
+</form>
+<p class="muted">Prototype: students sign in without a password.</p>
+{% endblock %}

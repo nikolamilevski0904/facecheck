@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}FaceCheck{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <a class="brand" href="{{ url_for('index') }}"><span class="mark" aria-hidden="true"></span>FaceCheck</a>
+  <div class="account">
+    <a class="who" href="{{ url_for('login') }}">
+      {% if user %}<b>{{ user_name }}</b><span>{{ role_label or 'unknown' }} · switch</span>
+      {% else %}<b>Sign in</b><span>choose a user</span>{% endif %}
+    </a>
+    {% if user %}<form method="post" action="{{ url_for('logout') }}"><button>Sign out</button></form>{% endif %}
+  </div>
+</header>
+<main>{% block body %}{% endblock %}</main>
+<footer>Photos are discarded after checking, except confirmed check-ins of people who agreed to have them saved.</footer>
+</body>
+</html>

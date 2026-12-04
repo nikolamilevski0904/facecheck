@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block body %}
+<section class="hero">
+  <p class="eyebrow">Introduction to Artificial Intelligence</p>
+  <h1>Roll call,<br><em>at a glance.</em></h1>
+</section>
+
+{% if role == 'professor' %}
+<form class="card open" method="post" action="{{ url_for('open_session') }}">
+  <label for="course">Course{% if suggested %} · suggested from your schedule{% endif %}</label>
+  <div class="row">
+    <input id="course" name="course" value="{{ suggested or 'Intro to AI' }}" list="classes" required>
+    <button class="primary">Open 10-minute session</button>
+  </div>
+  <datalist id="classes">{% for d in timetable.days %}{% for c in d.classes %}<option value="{{ c.label }}">{% endfor %}{% endfor %}</datalist>
+  <label class="check"><input type="checkbox" name="liveness" checked> Require the head-turn liveness check</label>
+</form>
+{% else %}
+<p class="card hint">To open a session, <a href="{{ url_for('login') }}">sign in as the admin</a>.</p>
+{% endif %}
+
+{% if timetable.days %}
+<div class="section-head">
+  <h2>My schedule</h2>
+  <span class="muted">
+    {% if timetable.current %}Now: {{ timetable.current.course }}, room {{ timetable.current.room }}
+    {% else %}Next: {{ timetable.upcoming.course }}, {{ timetable.upcoming.day }} {{ timetable.upcoming.start }}{% endif %}
+    · {{ '%g' % timetable.ects }} ECTS
+  </span>
+</div>
+<div class="week">
+  {% for d in timetable.days %}
+  <section class="day {{ 'today' if d.today }}">
+    <h4>{{ d.name }}{% if d.today %} <span>today</span>{% endif %}</h4>
+    {% for c in d.classes %}
+    <article class="slot {{ c.mark }}">
+      <p class="when">{{ c.start }}–{{ c.end }}{% if c.mark %}<span class="tag">{{ c.mark }}</span>{% endif %}</p>
+      <p class="title">{{ c.course }}</p>
+      <p class="meta">{{ c.type }} · {{ c.code }} · room {{ c.room }}</p>
+      <p class="meta">{{ c.teacher }}</p>
+      {% if role == 'professor' and d.today %}
+      <form method="post" action="{{ url_for('open_session') }}">
+        <input type="hidden" name="course" value="{{ c.label }}">
+        <input type="hidden" name="liveness" value="on">
+        <button>Open session</button>
+      </form>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="section-head">
+  <h2>Sessions</h2>
+  {% if role == 'professor' %}<span class="row"><a href="{{ url_for('students') }}">Students</a>
+    <a href="{{ url_for('review') }}">Review queue <span class="count">{{ waiting }}</span></a></span>{% endif %}
+</div>
+<ul class="ledger">
+{% for s in sessions %}
+  <li class="{{ 'is-open' if s.open }}">
+    <span class="num">{{ '%02d' % s.id }}</span>
+    <span class="what"><b>{{ s.course }}</b>
+      <small>{{ s.day }} · {{ 'open until' if s.open else 'closed at' }} {{ s.closes }}</small></span>
+    <span class="links">
+      {% if s.open %}<a class="button primary" href="{{ url_for('checkin', sid=s.id) }}">Check in</a>{% endif %}
+      {% if role == 'professor' %}<a class="button" href="{{ url_for('class_view', sid=s.id) }}">Class list</a>
+      {% else %}<a class="button" href="{{ url_for('report', sid=s.id) }}">Report</a>{% endif %}
+    </span>
+  </li>
+{% else %}
+  <li><span class="what"><small>No sessions yet.</small></span></li>
+{% endfor %}
+</ul>
+{% endblock %}

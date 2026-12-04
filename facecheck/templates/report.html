@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="section-head">
+  <h2>Attendance · {{ s.course if s else 'session %d' % sid }}</h2>
+  {% if s and s.open %}<a href="{{ url_for('checkin', sid=sid) }}">Back to check-in</a>{% endif %}
+</div>
+<ul class="ledger">
+{% for r in rows %}
+  <li>
+    <span class="num">{{ r.person_id }}</span>
+    <span class="what"><b>{{ names.get(r.person_id, r.person_id) }}</b>
+      <small>{{ r.time }} · {{ r.method }}</small></span>
+    <span class="figure">{{ '%.3f' % r.score if r.score is not none else '' }}</span>
+  </li>
+{% else %}
+  <li><span class="what"><small>No attendance recorded.</small></span></li>
+{% endfor %}
+</ul>
+{% endblock %}

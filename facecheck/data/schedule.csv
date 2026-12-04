@@ -1,0 +1,11 @@
+code,course,type,day,start,end,teacher,room,ects
+ECS-701,Mobile and Wireless Networks,Lecture,Monday,10:00,11:00,Mennan Selimi,807.02,6
+ECS-701,Mobile and Wireless Networks,Practice,Monday,11:00,13:00,Mennan Selimi,807.02,6
+CCS-601,Computer Graphics,Lecture,Tuesday,13:00,14:00,Visar Shehu,816.06,6
+CCS-601,Computer Graphics,Practice,Tuesday,14:00,16:00,Bejda Maksuti,816.06,6
+ECS-609,Introduction to Artificial Intelligence,Lecture,Thursday,09:00,10:00,Azir Aliu,816.02,6
+ECS-609,Introduction to Artificial Intelligence,Practice,Thursday,10:00,12:00,Azir Aliu,816.02,6
+CCS-602,Distributed Systems,Lecture,Thursday,12:00,13:00,Florije Ismaili,806.01,6
+CCS-602,Distributed Systems,Practice,Thursday,14:00,16:00,Dardan Iseni,806.01,6
+CCS-802,Logic and Functional Programming,Lecture,Friday,09:00,10:00,Jaumin Ajdari,805.02,6
+CCS-802,Logic and Functional Programming,Practice,Friday,10:00,12:00,Jaumin Ajdari,805.02,6

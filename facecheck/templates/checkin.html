@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Check in · FaceCheck{% endblock %}
+{% block body %}
+<div class="section-head">
+  <h2>{{ s.course }}</h2>
+  <span class="timer" id="timer" data-closes="{{ s.closes_iso }}">{{ 'open' if s.open else 'closed' }}</span>
+</div>
+
+<div class="checkin" id="app" data-state="starting" data-url="{{ url_for('checkin', sid=s.id) }}"
+     data-accept="{{ th.ai_accept }}" data-review="{{ th.ai_review }}" data-turn="{{ 1 if turn else 0 }}">
+  <div class="stage">
+    <video id="video" autoplay playsinline muted></video>
+    <canvas id="still" hidden></canvas>
+    <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="scan" aria-hidden="true"></div>
+    <div class="prompt" id="prompt" hidden aria-live="assertive"></div>
+  </div>
+
+  <div class="panel card" aria-live="polite">
+    <div id="ready">
+      <p class="eyebrow">Step 1</p>
+      <h3>Look at the camera</h3>
+      <p class="muted" id="camstatus">Starting camera …</p>
+      <button id="shoot" class="primary big" type="button" disabled>Check in</button>
+      {% if turn %}<p class="muted">Liveness check on: look straight, then turn your head when asked.</p>{% endif %}
+      <label class="check"><input type="checkbox" id="handsfree"> Hands-free: check in when a face appears</label>
+      <label for="cams">Camera</label>
+      <select id="cams"></select>
+      <details id="fallback" {{ 'hidden' if turn }}>
+        <summary>Upload a photo instead</summary>
+        <input id="photo" type="file" accept="image/jpeg,image/png">
+      </details>
+    </div>
+
+    <div id="ask" hidden>
+      <p class="eyebrow">Is this you?</p>
+      <h3 class="name" id="askname"></h3>
+      <p class="code" id="askcode"></p>
+      <div class="row choice">
+        <button id="yes" class="primary big" type="button">Yes, that's me</button>
+        <button id="no" class="big" type="button">No</button>
+      </div>
+      <p class="muted">Nothing is recorded until you answer. <span id="ttl"></span></p>
+      <p class="muted" id="savenote" hidden>If you answer yes, this photo is also saved on this computer to improve recognition.</p>
+    </div>
+
+    <div id="result" hidden>
+      <div class="badge" id="badge" aria-hidden="true"></div>
+      <h3 id="title"></h3>
+      <p class="name" id="who"></p>
+      <p class="muted" id="message"></p>
+      <button id="again" class="big" type="button">Check in again</button>
+    </div>
+
+    <div class="meter" id="meter" hidden>
+      <div class="meter-head"><span>Face similarity</span><b id="score"></b></div>
+      <div class="track" id="track"><i id="needle"></i></div>
+      <div class="legend"><span>not recognised</span><span>review</span><span>accept</span></div>
+    </div>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='camera.js') }}"></script>
+<script src="{{ url_for('static', filename='checkin.js') }}"></script>
+{% endblock %}

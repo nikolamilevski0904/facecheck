@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="section-head"><h2>Review queue</h2></div>
+{% for i in items %}
+<form class="card review" method="post">
+  <input type="hidden" name="item" value="{{ i.id }}">
+  <p class="eyebrow">Item {{ i.id }} · session {{ i.session_id }}</p>
+  <h3>Best guess: {{ names.get(i.candidate, i.candidate) }}</h3>
+  <p class="muted">Similarity {{ '%.3f' % i.score }}. Confirm the student in person.</p>
+  <label for="person{{ i.id }}">Student code</label>
+  <input id="person{{ i.id }}" name="person" value="{{ i.candidate }}" size="5">
+  <label for="reason{{ i.id }}">Reason</label>
+  <input id="reason{{ i.id }}" name="reason" required>
+  <div class="row">
+    <button class="primary" name="act" value="approve">Approve</button>
+    <button name="act" value="reject">Reject</button>
+  </div>
+</form>
+{% else %}
+<p class="card hint">Nothing waiting for review.</p>
+{% endfor %}
+{% endblock %}

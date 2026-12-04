@@ -1,0 +1,12 @@
+__pycache__/
+*.db
+.venv/
+FaceCheck_data/
+*.jpg
+*.jpeg
+results/cache/
+.pytest_cache/
+*.png
+*.sqlite
+results/
+FaceCheck_*.json

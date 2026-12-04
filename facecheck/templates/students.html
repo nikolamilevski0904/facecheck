@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Students · FaceCheck{% endblock %}
+{% block body %}
+<div class="section-head"><h2>Students</h2><a href="{{ url_for('index') }}">Back to sessions</a></div>
+<ul class="ledger">
+{% for r in rows %}
+  <li><span class="num">{{ r.id }}</span><span class="what"><b>{{ names.get(r.id, r.id) }}</b>
+    <small>{% if r.faces %}{{ r.faces }} face codes{% else %}no face data, manual check-in only{% endif %}</small></span></li>
+{% else %}
+  <li><span class="what"><small>No students yet.</small></span></li>
+{% endfor %}
+</ul>
+
+<form class="card block" method="post" action="{{ url_for('add_student') }}">
+  <p class="eyebrow">Without face data</p>
+  <p class="muted">For students who opt out, or are not enrolled yet. They are checked in manually.</p>
+  <div class="row"><input name="person" placeholder="Code, e.g. P07" aria-label="Student code" required><button>Add student</button></div>
+</form>
+
+<div class="section-head"><h2>Enroll a face</h2></div>
+<div class="checkin" id="enroll" data-needed="{{ needed }}" data-state="ready">
+  <div class="stage"><video id="video" autoplay playsinline muted></video>
+    <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+  <form class="panel card" id="form">
+    <label for="person">Student code</label>
+    <input id="person" name="person" placeholder="P02" required pattern="P(0[1-9]|[1-9][0-9])">
+    <label class="check"><input type="checkbox" id="consent" name="consent" required> The signed consent form is on file</label>
+    <label for="name">Name on screen (optional)</label>
+    <input id="name" name="name" autocomplete="off">
+    <label class="check"><input type="checkbox" name="name_ok"> The student agreed to have their name shown</label>
+    <p class="eyebrow" id="step"></p>
+    <h3 id="instruction">Starting camera …</h3>
+    <p class="muted" id="message" aria-live="polite"></p>
+    <button class="primary big" type="button" id="take" disabled>Take photo</button>
+    <button class="primary big" type="submit" id="save" hidden>Enroll student</button>
+    <button class="big" type="button" id="restart">Start over</button>
+    <label for="cams">Camera</label><select id="cams"></select>
+  </form>
+</div>
+<script src="{{ url_for('static', filename='camera.js') }}"></script>
+<script src="{{ url_for('static', filename='enroll.js') }}"></script>
+{% endblock %}

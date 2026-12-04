@@ -1,0 +1,8 @@
+numpy>=1.26
+opencv-contrib-python>=4.8   # LBPH baseline lives in the contrib "face" module
+dlib-bin>=19.24              # prebuilt dlib wheels (no C++ compiler needed)
+face_recognition_models==0.3.0   # pretrained dlib detector/landmark/ResNet weights
+setuptools<81                # face_recognition_models imports pkg_resources
+flask>=3.0
+matplotlib>=3.8
+pytest>=8.0

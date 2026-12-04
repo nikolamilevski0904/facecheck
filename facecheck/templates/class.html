@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Class list · FaceCheck{% endblock %}
+{% block body %}
+<div class="section-head">
+  <h2>{{ s.course }}</h2>
+  <span class="muted">{{ s.day }} · {% if s.open %}open until {{ s.closes }}{% else %}closed{% endif %}</span>
+</div>
+<div class="row toolbar">
+  <span class="tally"><b>{{ present }}</b> present · <b>{{ people|length - present }}</b> absent</span>
+  {% if s.open %}
+  <a class="button primary" href="{{ url_for('checkin', sid=s.id) }}">Check-in screen</a>
+  <form method="post" action="{{ url_for('close', sid=s.id) }}"><button>Close session now</button></form>
+  {% endif %}
+  <a class="button" href="{{ url_for('export', sid=s.id) }}">Export CSV</a>
+  <a class="button" href="{{ url_for('class_view', sid=s.id) }}">Refresh</a>
+</div>
+<ul class="ledger">
+{% for p in people %}
+  <li class="{{ 'is-open' if p.method }}">
+    <span class="num">{{ p.person_id }}</span>
+    <span class="what"><b>{{ names.get(p.person_id, p.person_id) }}</b>
+      <small>{% if p.method %}present · {{ p.method }} · {{ p.time }}{% if p.score %} · {{ '%.3f' % p.score }}{% endif %}
+        {% else %}absent{% if not p.has_face %} · no face data, manual only{% endif %}{% endif %}</small></span>
+    {% if not p.method %}
+    <form class="row" method="post" action="{{ url_for('manual', sid=s.id) }}">
+      <input type="hidden" name="person" value="{{ p.person_id }}">
+      <input name="reason" placeholder="Reason" aria-label="Reason for manual check-in of {{ p.person_id }}" required>
+      <button>Mark present</button>
+    </form>
+    {% endif %}
+  </li>
+{% else %}
+  <li><span class="what"><small>No students yet. Add them under Students.</small></span></li>
+{% endfor %}
+</ul>
+{% endblock %}
