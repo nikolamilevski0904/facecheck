@@ -43,17 +43,31 @@ def judge(front: float, turned: float, direction: str) -> str | None:
     return None
 
 
+def face_offset(face: vision.Face) -> float:
+    return offset(np.array([(face.shape.part(i).x, face.shape.part(i).y) for i in range(5)], dtype=float))
+
+
 def _look(data: bytes):
     img = load_image_bytes(data, "frame.jpg")
     face = vision.detect_single_face(img)
-    points = np.array([(face.shape.part(i).x, face.shape.part(i).y) for i in range(5)], dtype=float)
-    return offset(points), vision.embed(img, face)
+    return face_offset(face), vision.embed(img, face)
 
 
 def verify(front: bytes, turned: bytes, direction: str, same_person_min: float) -> str | None:
     """None if both photos show the same person turning the requested way."""
     try:
-        off_front, emb_front = _look(front)
+        img = load_image_bytes(front, "frame.jpg")
+        face = vision.detect_single_face(img)
+    except InputError as e:
+        return e.message
+    return verify_turned(face, vision.embed(img, face), turned, direction, same_person_min)
+
+
+def verify_turned(front_face: vision.Face, emb_front: np.ndarray, turned: bytes, direction: str,
+                  same_person_min: float) -> str | None:
+    """Like verify(), for a front photo the caller has already processed (saves a second pass)."""
+    off_front = face_offset(front_face)
+    try:
         off_turned, emb_turned = _look(turned)
     except InputError as e:
         return e.message

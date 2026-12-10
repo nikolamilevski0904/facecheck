@@ -148,21 +148,22 @@ class FaceCheck:
             return CheckInResult("rejected", "This check-in session is closed or does not exist.", code="session_closed")
         if self.rec is None:
             return CheckInResult("error", "No students enrolled yet.", code="no_gallery")
-        if self.needs_turn(sid):
-            if turn is None:
-                return CheckInResult("rejected", "This session needs the live head-turn check. Use the camera.",
-                                     code="liveness_required")
-            why = liveness.verify(data, turn[0], turn[1], self.th.ai_review)
-            if why:
-                db.audit(self.con, "system", "liveness_failed", f"s={sid} asked={turn[1]}")
-                self.con.commit()
-                return CheckInResult("rejected", why, code="liveness_failed")
+        live = self.needs_turn(sid)
+        if live and turn is None:
+            return CheckInResult("rejected", "This session needs the live head-turn check. Use the camera.",
+                                 code="liveness_required")
         try:
             img = load_image_bytes(data, filename)
             face = vision.detect_single_face(img)
         except InputError as e:
+            if live:
+                return self._liveness_failed(sid, turn[1], e.message)
             return CheckInResult("rejected", e.message, code=e.code)
         emb = vision.embed(img, face)
+        if live:                                 # the front photo is processed once, for both checks
+            why = liveness.verify_turned(face, emb, turn[0], turn[1], self.th.ai_review)
+            if why:
+                return self._liveness_failed(sid, turn[1], why)
         m = self.rec.match(emb, self.th.ai_accept, self.th.ai_review)
         if m.decision == ACCEPT:
             if ask_confirm and not self._attended(sid, m.person_id):
@@ -184,6 +185,11 @@ class FaceCheck:
                                  None, m.score, code="review", extra={"review_id": cur.lastrowid})
         return CheckInResult("rejected", "Face not recognised. Ask the professor for manual check-in.",
                              None, m.score, code="not_recognised")
+
+    def _liveness_failed(self, sid: int, asked: str, why: str) -> CheckInResult:
+        db.audit(self.con, "system", "liveness_failed", f"s={sid} asked={asked}")
+        self.con.commit()
+        return CheckInResult("rejected", why, code="liveness_failed")
 
     def _attended(self, sid: int, pid: str) -> bool:
         return self.con.execute("SELECT 1 FROM attendance WHERE session_id=? AND person_id=?",

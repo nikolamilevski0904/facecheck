@@ -35,10 +35,11 @@ def test_liveness_session_cannot_be_skipped(fc, monkeypatch):
     """In a liveness session a single photo is refused, and a failed turn records nothing."""
     sid = fc.open_session("PROF", "AI", require_turn=True)
     assert fc.check_in(sid, PHOTO, "x.jpg").code == "liveness_required"
-    monkeypatch.setattr(service.liveness, "verify", lambda *a: "no turn")
+    monkeypatch.setattr(service.liveness, "verify_turned", lambda *a: "no turn")
+    fc.queue.append(near(fc.people["P01"], 0.97))      # even a matching face is not recorded
     assert fc.check_in(sid, PHOTO, "x.jpg", turn=(PHOTO, "left")).code == "liveness_failed"
     assert fc.con.execute("SELECT COUNT(*) FROM attendance").fetchone()[0] == 0
-    monkeypatch.setattr(service.liveness, "verify", lambda *a: None)
+    monkeypatch.setattr(service.liveness, "verify_turned", lambda *a: None)
     fc.queue.append(near(fc.people["P01"], 0.97))
     assert fc.check_in(sid, PHOTO, "x.jpg", turn=(PHOTO, "left")).status == "recorded"
 
@@ -135,7 +136,7 @@ def test_probe_writes_nothing(web):
 def test_challenge_is_single_use(web, monkeypatch):
     """A liveness challenge from the server works once; a made-up one is ignored."""
     webapp, client, _, _, _ = web
-    monkeypatch.setattr(service.liveness, "verify", lambda *a: None)
+    monkeypatch.setattr(service.liveness, "verify_turned", lambda *a: None)
     sid = webapp.fc.open_session("PROF", "AI", require_turn=True)
     key = client.post(f"/checkin/{sid}/challenge").get_json()["challenge"]
 

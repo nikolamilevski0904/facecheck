@@ -22,6 +22,7 @@ MAX_BYTES = 8 * 1024 * 1024          # 8 MB
 MIN_SIDE_PX = 120                    # smaller images are rejected
 MIN_FACE_PX = 60                     # detected face box must be at least this wide
 MAX_LONG_SIDE = 1280                 # images are downscaled to this before detection
+DETECT_LONG_SIDE = 800               # quick first detection pass runs on a copy this size
 MIN_MEAN_BRIGHTNESS = 25             # 0-255; darker images rejected as "too dark"
 
 # EXPERIMENTAL, NOT EVALUATED: saving confirmed check-in photos and adding their face codes to

@@ -8,6 +8,7 @@ import io
 import json
 import re
 import secrets
+import threading
 import time
 from datetime import datetime, timezone
 from functools import wraps
@@ -24,6 +25,8 @@ app.config.update(SESSION_COOKIE_SAMESITE="Lax")
 gate = auth.Gate()
 con = db.connect(config.DB_PATH)
 fc = FaceCheck(con)
+# load the face models now (about 0.6 s), not during the first student's check-in
+threading.Thread(target=vision._models, daemon=True).start()
 
 CONFIRM_TTL_S = 60
 # token -> (session id, person id, score, expiry, (photo, face code)). Kept in memory on the
@@ -351,4 +354,4 @@ def report(sid):
 
 
 if __name__ == "__main__":
-    app.run(debug=False)
+    app.run(debug=False, port=5050)              # Windows may reserve Flask's default 5000

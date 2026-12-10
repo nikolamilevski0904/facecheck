@@ -102,12 +102,12 @@ async function capture() {
     const c = await (await fetch(app.dataset.url + '/challenge', {method: 'POST'})).json();
     $('camstatus').textContent = $('prompt').textContent = 'Look straight at the camera';
     $('prompt').hidden = false;
-    await pause(1200);
+    await pause(800);
     const front = await camera.grab();
     const ask = c.direction === 'left' ? '← Turn your head LEFT ' : 'Turn your head RIGHT → ';
-    for (let n = 3; n > 0; n--) {
+    for (let n = 2; n > 0; n--) {
       $('camstatus').textContent = $('prompt').textContent = ask + n;
-      await pause(900);
+      await pause(700);
     }
     const turned = await camera.grab();
     $('prompt').hidden = true;
@@ -131,7 +131,7 @@ async function watch() {
       if (armed && seen >= 2 && app.dataset.state === 'ready' && !shoot.disabled) { seen = 0; await capture(); }
     } catch (e) { seen = 0; }
   }
-  setTimeout(watch, 1200);
+  setTimeout(watch, 500);
 }
 
 function answer(isMe) {

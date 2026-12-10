@@ -32,10 +32,36 @@ def _models():
     return detector, sp, rec
 
 
+HOG_MIN_PX = 80          # the HOG detector cannot see faces smaller than this (without upsampling)
+
+
+def _trusted(rects) -> bool:
+    """A pass is trusted only if it would also have seen any second face big enough to matter:
+    detect_single_face ignores faces under half the main face's area (about 70% of its width)."""
+    return len(rects) > 0 and 0.7 * max(r.width() for r in rects) >= HOG_MIN_PX
+
+
+def _find_faces(detector, rgb: np.ndarray):
+    """Cheapest detector pass first. Landmarks and the embedding always use the full image,
+    so a quick pass only has to find the box; small or far faces fall through to slower passes."""
+    h, w = rgb.shape[:2]
+    s = config.DETECT_LONG_SIDE / max(h, w)
+    if s < 1:
+        small = cv2.resize(rgb, (round(w * s), round(h * s)), interpolation=cv2.INTER_AREA)
+        rects = detector(small, 0)
+        if _trusted(rects):
+            return [dlib.rectangle(round(r.left() / s), round(r.top() / s),
+                                   round(r.right() / s), round(r.bottom() / s)) for r in rects]
+    rects = detector(rgb, 0)
+    if _trusted(rects):
+        return rects
+    return detector(rgb, 1)                      # upsampled: small/far faces, slowest
+
+
 def detect_single_face(img: LoadedImage) -> Face:
     """Return exactly one face or raise an InputError (no_face / multiple_faces / face_too_small)."""
     detector, sp, _ = _models()
-    rects = detector(img.rgb, 1)                 # upsample once for small/far faces
+    rects = _find_faces(detector, img.rgb)
     if len(rects) == 0:
         raise InputError("no_face", "No face detected. Face the camera in good light.")
     if len(rects) > 1:
