@@ -13,9 +13,11 @@ Only defects that actually occurred are recorded here.
 | F7 | Review when adding the password | The session signing key was hard-coded, so a login cookie could be forged. | Key is random and stored outside the project. | Checked by reading the code; no dedicated test |
 | F8 | Review during feature freeze | The app applied default thresholds without telling the user they were never calibrated. | Every page shows "Thresholds not calibrated yet - demo only" unless the thresholds in use come from calibration; `enroll_folder.py` prints it too. | Full suite 79/79 pass; served page checked after restart |
 | F9 | `test_gallery_comes_only_from_enroll_photos` (first run) | Test bug, not app bug: the placeholder path for synthetic images was one folder short, so the stub crashed. | Corrected the placeholder path. | 79/79 tests pass |
+| F10 | User: app did not start | Windows reserves TCP port 5000 on this laptop ("access forbidden" on start). | `python -m facecheck.app` now uses port 5050; README updated. | App answered on 5050 |
 
 ## Reported, not reproduced (awaiting live test)
 
 | # | Report | Investigation (2026-12-04) | Status |
 |---|---|---|---|
 | R1 | Liveness: turned-head photo pairs pass in only one direction; mirroring mismatch suspected | No mismatch found: only the on-screen preview is flipped; grabbed and saved frames are not (checked with a fake browser camera). New 3-D geometry tests for left and right turns passed on the first run, so no code was changed. All saved turned pairs measure the same sign (pass "left" only), expected if both were turned the same way; the direction turned is not remembered. `enroll_1`/`enroll_2` (instructed "slightly left") moved -0.060, too small to pass either way and within the spread of straight photos. | Open: live test with a real face |
+| R2 | App exited with code 5 during a hands-free check-in, no error printed (2026-12-10 10:26) | Log ended after a normal face probe; no traceback, so the cause is unknown and may be the terminal that ran it. | Open: watch for a repeat |

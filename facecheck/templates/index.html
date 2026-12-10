@@ -13,7 +13,7 @@
     <button class="primary">Open 10-minute session</button>
   </div>
   <datalist id="classes">{% for d in timetable.days %}{% for c in d.classes %}<option value="{{ c.label }}">{% endfor %}{% endfor %}</datalist>
-  <label class="check"><input type="checkbox" name="liveness" checked> Require the head-turn liveness check</label>
+  <label class="check"><input type="checkbox" name="liveness"> Require the head-turn liveness check</label>
 </form>
 {% else %}
 <p class="card hint">To open a session, <a href="{{ url_for('login') }}">sign in as the admin</a>.</p>
@@ -41,7 +41,6 @@
       {% if role == 'professor' and d.today %}
       <form method="post" action="{{ url_for('open_session') }}">
         <input type="hidden" name="course" value="{{ c.label }}">
-        <input type="hidden" name="liveness" value="on">
         <button>Open session</button>
       </form>
       {% endif %}

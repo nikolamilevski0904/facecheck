@@ -64,13 +64,13 @@ It writes the following to `results/`:
 | `metrics.json` | All KPIs, confidence intervals, per-condition and robustness results |
 | `figures/*.png` | Charts used in the presentations |
 
-Until `run_experiment.py` has written calibrated thresholds, every page of the app shows **"Thresholds not calibrated yet - demo only"** (restart the app after calibrating).
+Until `run_experiment.py` has written calibrated thresholds, the app uses placeholder thresholds (accept 0.93, review 0.90) and its results are **demo only**. The app pages no longer say so (decision D22); `enroll_folder.py` still prints it. Restart the app after calibrating.
 
 ## Run the demo app
 
 ```bash
 python scripts/enroll_folder.py --data path/to/FaceCheck_data --reset
-python -m facecheck.app            # http://127.0.0.1:5000
+python -m facecheck.app            # http://127.0.0.1:5050
 ```
 
 First set the admin password in your own terminal: `python scripts/set_password.py`. Sign in as `PROF` with that password and open a session. On the check-in page, allow camera access, look at the camera and click **Check in** (an external camera is preselected; you can change it in the list). "Upload a photo instead" is the fallback. Review items appear under "Review queue".
@@ -79,7 +79,7 @@ The question is a convenience against honest mistakes, **not a security control*
 
 To show names instead of codes, create `Desktop\FaceCheck_names.json` (or point `FACECHECK_NAMES` at another file), for example `{"P01": "Full Name"}`. Keep it outside the project and the photo folder, and list only people who have agreed to have their name shown. The current consent form says names will not appear, so change it before adding volunteers.
 
-If Windows refuses port 5000, run `python -m flask --app facecheck.app run --port 5050` and open http://127.0.0.1:5050.
+The app uses port 5050 because Windows can reserve Flask's usual port 5000 (`netsh interface ipv4 show excludedportrange protocol=tcp`). `python -m flask --app facecheck.app run --port 5050` does the same.
 
 ### Adaptive templates: experimental, not evaluated (off by default)
 
@@ -101,11 +101,11 @@ The home page shows the weekly schedule from `facecheck/data/schedule.csv`. The 
 
 ### Class tools (admin)
 
-- **Open session:** the course is suggested from the schedule (running class, or one starting within 30 minutes). The **head-turn liveness check** is on by default: the student looks straight, then turns to a randomly chosen side. Photo upload is disabled in those sessions. It does not stop video replay or a swap to a second photo.
+- **Open session:** the course is suggested from the schedule (running class, or one starting within 30 minutes). The **head-turn liveness check** is **off** by default (decision D23) and can be ticked per session: the student looks straight, then turns to a randomly chosen side. Photo upload is disabled in those sessions. Without it, a printed photo or a phone showing an enrolled student's face can check that student in. Sessions opened from the schedule have it off too. It does not stop video replay or a swap to a second photo.
 - **Hands-free:** tick it on the check-in screen to start a check-in when a face appears. It still asks "Is this you?".
 - **Class list:** present and absent, manual check-in with a reason, close the session early, export CSV.
 - **Students:** add a student without face data (manual check-in only), or enroll a face in the browser from 5 photos with consent. These photos are not saved, so collect experiment data with `scripts/capture.py`.
-- **Speed:** `python scripts/measure_speed.py --data <folder of photos>`.
+- **Speed:** `python scripts/measure_speed.py --data <folder of photos>`. Measured before and after the detection speed-up: `docs/speed_before_after.md`.
 
 ## Project structure
 
